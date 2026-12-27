@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tKeiFcfJ77DUnwl7kwVYfv0JiaDfnF+FX8HqdIH/vwg='; style-src 'unsafe-inline'; img-src data: https://phtgmehgoevbkvmhlxdj.supabase.co; connect-src https://phtgmehgoevbkvmhlxdj.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Tee Spark Admin</title>
+<style>
+:root{--ink:#0e0e0e;--paper:#f6f5f2;--white:#fff;--mute:#605d57;--line:#e3dfd8;--spark:#c93a14;--good:#17663f;--goodbg:#e3f1e9;--warn:#8a5300;--warnbg:#fbefd9;--badbg:#fbe5df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,.brand{font-family:Oswald,"Arial Narrow","Roboto Condensed",sans-serif;text-transform:uppercase;line-height:1.2;margin:0}
+h1{font-size:30px}h2{font-size:20px}h3{font-size:17px}.brand{font-size:22px;letter-spacing:.06em;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--white);font-weight:600;cursor:pointer}
+button.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+button.spark{background:var(--spark);border-color:var(--spark);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--mute);min-width:0}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--white);font-size:16px;color:var(--ink)}
+input:disabled,select:disabled,textarea:disabled{background:var(--paper)}
+textarea{min-height:80px;resize:vertical}
+.auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.auth aside{background:var(--ink);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.auth aside h1{font-size:clamp(34px,5vw,64px)}
+.auth aside p{color:#b8b3aa;margin:0}
+.auth main{display:flex;align-items:center;justify-content:center;padding:32px 20px;background:var(--white)}
+.auth form{width:100%;max-width:420px;display:flex;flex-direction:column;gap:18px}
+.step{color:var(--spark);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.muted{color:var(--mute);margin:0}
+.error{background:var(--badbg);color:#8f2509;padding:12px 14px;border-radius:8px;margin:0}
+.error:empty{display:none}
+.qr{width:200px;height:200px;align-self:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+.secret{font-family:ui-monospace,Consolas,monospace;word-break:break-all;background:var(--paper);padding:10px;border-radius:8px;user-select:all}
+.code{font-size:28px;letter-spacing:.4em;text-align:center;min-height:64px}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+nav{background:var(--ink);color:#fff;padding:24px 14px;display:flex;flex-direction:column;gap:6px}
+nav .brand{padding:0 10px 18px}
+nav button{background:transparent;border:0;color:#b8b3aa;text-align:left}
+nav button[aria-current=page]{background:#222120;color:#fff}
+nav .out{margin-top:auto;border:1px solid #444;color:#fff;text-align:center}
+.page{padding:28px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;background:var(--paper);color:var(--mute)}
+.pill.good{background:var(--goodbg);color:var(--good)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--spark)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.stat b{font:600 28px/1.2 Oswald,"Arial Narrow",sans-serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.wrap{overflow-wrap:anywhere}
+.photos{display:flex;gap:10px;flex-wrap:wrap}
+.photo{display:flex;flex-direction:column;gap:6px;width:96px}
+.photo img{width:96px;height:120px;object-fit:cover;border-radius:8px;background:var(--paper)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;max-width:min(92vw,520px);z-index:5}
+.toast.bad{background:#8f2509}
+@media(max-width:899px){
+ .auth{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ .auth aside{padding:24px 20px;gap:12px}.auth aside h1{font-size:30px}.auth aside .extra{display:none}
+ .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ nav{flex-direction:row;flex-wrap:wrap;padding:12px;position:sticky;top:0;z-index:2}
+ nav .brand{width:100%;padding:0 4px 6px}
+ nav button{padding:0 12px}nav .out{margin:0 0 0 auto}
+ .page{padding:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Please allow JavaScript to use Tee Spark Admin.</noscript>
+<script>
+'use strict';
+const BASE='https://phtgmehgoevbkvmhlxdj.supabase.co';
+const KEY='sb_publishable_zexM1RMloRxxF266g5k92g_-WSLJoAS'; // public key; the database rules do the protecting
+const IDLE_MS=15*60*1000;
+let session=null,me=null,view='dashboard',generation=0,lastActive=Date.now(),refreshing=null;
+let data={orders:[],products:[],log:[],open:false};
+const root=document.getElementById('app');
+
+// Text is always added as text, never as HTML, so customer input cannot run as code
+function h(tag,attrs,...kids){
+  const el=document.createElement(tag);let value;
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v===false||v==null)continue;
+    if(k.startsWith('on'))el.addEventListener(k.slice(2),v);
+    else if(k==='class')el.className=v;
+    else if(k==='value')value=v;
+    else el.setAttribute(k,v===true?'':v);
+  }
+  for(const kid of kids.flat(3))if(kid!==null&&kid!==undefined&&kid!==false)el.append(kid.nodeType?kid:document.createTextNode(String(kid)));
+  if(value!==undefined)el.value=value;
+  return el;
+}
+function toast(msg,bad){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=h('div',{class:'toast'+(bad?' bad':''),role:'status'},msg);
+  document.body.append(t);setTimeout(()=>t.remove(),6000);
+}
+class ApiError extends Error{constructor(m,status){super(m);this.status=status}}
+async function request(path,{method='GET',body,token,headers={},raw=false}={}){
+  const hd={apikey:KEY,...headers};
+  if(token)hd.Authorization='Bearer '+token;
+  let payload=body;
+  if(body!==undefined&&!raw){hd['Content-Type']='application/json';payload=JSON.stringify(body)}
+  let res;
+  try{res=await fetch(BASE+path,{method,headers:hd,body:payload,cache:'no-store'})}
+  catch{throw new ApiError('Cannot reach the database. Check your internet. A quiet free project may be paused: resume it in Supabase.',0)}
+  const text=await res.text();let json=null;
+  try{json=text?JSON.parse(text):null}catch{}
+  if(!res.ok)throw new ApiError((json&&(json.msg||json.message||json.error_description||json.error))||'Request failed ('+res.status+')',res.status);
+  return json;
+}
+function setSession(r){session={access:r.access_token,refresh:r.refresh_token,expires:Date.now()+r.expires_in*1000}}
+function refresh(){
+  if(!refreshing){
+    const g=generation;
+    refreshing=request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh}})
+      .then(r=>{if(g===generation)setSession(r)})
+      .catch(e=>{if(g===generation)signOut('Your session ended. Please sign in again.');throw e})
+      .finally(()=>{refreshing=null});
+  }
+  return refreshing;
+}
+async function authed(path,opts={}){
+  if(!session)throw new ApiError('Please sign in again.',401);
+  if(Date.now()>session.expires-60000)await refresh();
+  if(!session)throw new ApiError('Please sign in again.',401);
+  const g=generation;
+  const out=await request(path,{...opts,token:session.access});
+  if(g!==generation)throw new ApiError('Signed out.',401);
+  return out;
+}
+function signOut(message){
+  const old=session;generation++;session=null;me=null;data={orders:[],products:[],log:[],open:false};view='dashboard';
+  if(old)request('/auth/v1/logout?scope=local',{method:'POST',token:old.access}).catch(()=>{});
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  showSignIn(message);
+}
+
+// ---------- sign in ----------
+function authScreen(step,title,intro,fields,button,onSubmit,extra){
+  const err=h('p',{class:'error',role:'alert'});
+  const btn=h('button',{class:'dark',type:'submit'},button);
+  const form=h('form',{novalidate:true,onsubmit:async e=>{
+    e.preventDefault();err.textContent='';btn.disabled=true;
+    try{await onSubmit()}catch(x){err.textContent=x.message}
+    btn.disabled=false;
+  }},h('div',{class:'step'},step),h('h2',{},title),h('p',{class:'muted'},intro),fields,err,btn,extra);
+  root.replaceChildren(h('div',{class:'auth'},
+    h('aside',{},h('div',{class:'brand'},'Tee Spark Admin'),h('h1',{},'Authorised staff only.'),
+      h('p',{class:'extra'},'Two-step sign-in is required. Staff see only what their role allows.'),
+      h('p',{class:'extra'},'Never share your password or app code.')),
+    h('main',{},form)));
+  return err;
+}
+function showSignIn(message){
+  const email=h('input',{type:'email',autocomplete:'username',required:true});
+  const pass=h('input',{type:'password',autocomplete:'current-password',required:true});
+  const err=authScreen('Step 1 of 2','Sign in','Use your staff email and password.',
+    [h('label',{},'Email',email),h('label',{},'Password',pass)],'Continue',async()=>{
+    if(!email.value.trim()||!pass.value)throw new Error('Enter your email and password.');
+    const r=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email.value.trim(),password:pass.value}});
+    pass.value='';setSession(r);lastActive=Date.now();
+    const rows=await authed('/rest/v1/staff_members?select=role,active&user_id=eq.'+encodeURIComponent(r.user.id));
+    if(!rows.length||!rows[0].active)return signOut('This account does not have staff access.');
+    me={id:r.user.id,email:r.user.email,role:rows[0].role};
+    const user=await authed('/auth/v1/user');
+    const totp=(user.factors||[]).filter(f=>f.factor_type==='totp');
+    const ready=totp.find(f=>f.status==='verified');
+    if(ready)showCode(ready.id);else await enrol(totp);
+  });
+  if(message)err.textContent=message;
+}
+async function enrol(stale){
+  for(const f of stale)await authed('/auth/v1/factors/'+f.id,{method:'DELETE'});
+  const f=await authed('/auth/v1/factors',{method:'POST',body:{factor_type:'totp',friendly_name:'Tee Spark Admin '+Date.now().toString(36),issuer:'Tee Spark'}});
+  showCode(f.id,f.totp);
+}
+function showCode(factorId,setup){
+  let wrong=0;
+  const code=h('input',{class:'code',inputmode:'numeric',autocomplete:'one-time-code',maxlength:'6','aria-label':'6-digit code'});
+  const fields=[];
+  if(setup){
+    const qr=String(setup.qr_code);
+    fields.push(h('img',{class:'qr',alt:'QR code for your authenticator app',src:qr.startsWith('data:')?qr:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qr)}),
+      h('p',{class:'muted'},'Cannot scan? Type this key into the app:'),h('div',{class:'secret'},setup.secret));
+  }
+  fields.push(h('label',{},'6-digit code',code));
+  authScreen('Step 2 of 2',setup?'Set up your app code':'Enter your app code',
+    setup?'Install Google Authenticator or Microsoft Authenticator on your phone, scan this code, then type the 6 digits it shows.':'Open your authenticator app and type the code for Tee Spark.',
+    fields,'Verify and sign in',async()=>{
+    const value=code.value.replace(/\s/g,'');
+    if(!/^\d{6}$/.test(value))throw new Error('Type the 6 digits from your app.');
+    const c=await authed('/auth/v1/factors/'+factorId+'/challenge',{method:'POST',body:{}});
+    let r;
+    try{r=await authed('/auth/v1/factors/'+factorId+'/verify',{method:'POST',body:{challenge_id:c.id,code:value}})}
+    catch(x){if(++wrong>=5)return signOut('Too many wrong codes. Sign in again.');code.value='';throw x}
+    setSession(r);await load();render();
+  },h('button',{type:'button',onclick:()=>signOut()},'Back to sign in'));
+  code.focus();
+}
+
+// ---------- data ----------
+async function load(){
+  const [orders,products,settings]=await Promise.all([
+    authed('/rest/v1/orders?select=*,order_items(*)&order=created_at.desc&limit=200'),
+    authed('/rest/v1/products?select=*,product_variants(*),product_images(*)&order=created_at.asc'),
+    authed('/rest/v1/store_settings?select=orders_open')]);
+  const log=me.role==='owner'?await authed('/rest/v1/audit_log?select=*&order=at.desc&limit=60'):[];
+  data={orders,products,log,open:!!(settings[0]&&settings[0].orders_open)};
+}
+async function run(button,job,done){
+  button.disabled=true;
+  try{await job();await load();render();if(done)toast(done)}
+  catch(x){if(session){toast(x.message,true);button.disabled=false}}
+}
+async function change(path,body){
+  const rows=await authed(path,{method:'PATCH',body,headers:{Prefer:'return=representation'}});
+  if(!rows.length)throw new Error('Not saved. The item changed meanwhile, or your role does not allow it. Refresh and try again.');
+}
+const money=(c,n)=>c+' '+Number(n).toLocaleString('en-US',{minimumFractionDigits:c==='USD'?2:0,maximumFractionDigits:2});
+const when=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Colombo',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Colombo'});
+const words=s=>String(s).replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+const tone=s=>['paid','delivered','shipped','published'].includes(s)?'good':['pending','to_pack','packed','awaiting_payment','draft'].includes(s)?'warn':'bad';
+const pill=s=>h('span',{class:'pill '+tone(s)},words(s));
+const boss=()=>me.role==='owner'||me.role==='manager';
+const lowStock=()=>data.products.filter(p=>p.status==='published').flatMap(p=>p.product_variants.filter(v=>v.stock<=3).map(v=>({p,v}))).sort((a,b)=>a.v.stock-b.v.stock);
+
+// ---------- orders ----------
+function actions(o){
+  const f=o.fulfilment_status,list=[];
+  if(me.role==='support')return list;
+  if(f==='to_pack')list.push(['pack','Mark packed']);
+  if(f==='packed')list.push(['ship','Mark shipped']);
+  if(f==='shipped')list.push(['deliver','Mark delivered']);
+  if(boss()){
+    if(o.payment_method==='cod'&&f==='delivered'&&o.payment_status==='pending')list.push(['cash_received','Cash received']);
+    if(['shipped','delivered'].includes(f))list.push(['return','Mark returned','Mark as returned? Stock is not added back automatically.']);
+    if(['awaiting_payment','to_pack','packed'].includes(f))list.push(['cancel','Cancel order','Cancel this order and put the items back in stock?']);
+    if(o.payment_status==='paid')list.push(['refund','Mark refunded','This only records a refund. Have you already sent the money back?']);
+  }
+  return list;
+}
+function orderCard(o){
+  return h('article',{class:'card wrap'},
+    h('div',{class:'row between'},h('h3',{},o.order_number),h('div',{class:'row'},pill(o.payment_status),pill(o.fulfilment_status))),
+    h('div',{class:'row between'},h('span',{class:'muted'},when(o.created_at)+'  ·  '+o.ship_name+'  ·  '+(o.payment_method==='cod'?'Cash on delivery':'PayHere')),h('strong',{},money(o.currency,o.total))),
+    h('details',{},h('summary',{},'Items and delivery'),
+      h('ul',{class:'items'},o.order_items.map(i=>h('li',{},h('span',{},i.quantity+' × '+i.product_name+' · '+i.colour+' · '+i.size),h('span',{},money(o.currency,i.unit_price*i.quantity)))),
+        h('li',{},h('span',{},'Delivery'),h('span',{},money(o.currency,o.delivery_fee)))),
+      h('p',{},[o.ship_name,o.ship_address,o.ship_city,o.ship_postal,o.ship_country].filter(Boolean).join(', ')),
+      h('p',{class:'muted'},o.ship_phone+'  ·  '+o.email),
+      o.gift&&h('p',{},h('strong',{},'Gift note: '),o.gift_note||'(no note)')),
+    h('div',{class:'row'},actions(o).map(([id,label,ask],n)=>h('button',{class:n===0?'dark':'',onclick:e=>{
+      if(ask&&!confirm(ask))return;
+      run(e.currentTarget,()=>authed('/rest/v1/rpc/staff_order_action',{method:'POST',body:{p_order_id:o.id,p_action:id}}),o.order_number+' updated');
+    }},label))));
+}
+const empty=text=>h('div',{class:'card'},h('p',{class:'muted'},text));
+
+// ---------- products ----------
+const imageUrl=path=>BASE+'/storage/v1/object/public/product-photos/'+path.split('/').map(encodeURIComponent).join('/');
+function price(input,required){
+  if(!input.value.trim()){if(required)throw new Error('The LKR price is required.');return null}
+  const n=Number(input.value);if(!(n>0))throw new Error('Prices must be more than zero.');return n;
+}
+function count(input){const n=Number(input.value);if(input.value.trim()===''||!Number.isInteger(n)||n<0)throw new Error('Stock must be a whole number, 0 or more.');return n}
+const rank=s=>{const i=['XXS','XS','S','M','L','XL','XXL','XXXL'].indexOf(s.toUpperCase());return i<0?100+(parseFloat(s)||0):i};
+function productCard(p){
+  const off=!boss();
+  const name=h('input',{value:p.name,disabled:off}),desc=h('textarea',{value:p.description,disabled:off});
+  const lkr=h('input',{type:'number',step:'0.01',min:'0',value:p.price_lkr,disabled:off});
+  const usd=h('input',{type:'number',step:'0.01',min:'0',value:p.price_usd??'',disabled:off});
+  const status=h('select',{value:p.status,disabled:off},['draft','published','archived'].map(s=>h('option',{value:s},words(s))));
+  const stock=[...p.product_variants].sort((a,b)=>a.colour.localeCompare(b.colour)||rank(a.size)-rank(b.size)).map(v=>({v,input:h('input',{type:'number',min:'0',step:'1',value:v.stock,disabled:off})}));
+  const file=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp',onchange:()=>{
+    const f=file.files[0];if(!f)return;
+    if(f.size>5242880)return toast('The photo must be 5 MB or smaller.',true);
+    const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[f.type];
+    if(!ext)return toast('Use a JPG, PNG or WebP photo.',true);
+    const path=p.id+'/'+crypto.randomUUID()+'.'+ext;
+    run(file,async()=>{
+      await authed('/storage/v1/object/product-photos/'+path,{method:'POST',body:f,raw:true,headers:{'Content-Type':f.type}});
+      await authed('/rest/v1/product_images',{method:'POST',body:{product_id:p.id,path,alt:p.name,sort:p.product_images.length}});
+    },'Photo added');
+  }});
+  return h('article',{class:'card'},
+    h('details',{'data-product':p.slug},h('summary',{},h('span',{class:'row wrap'},p.name,pill(p.status),h('span',{class:'muted'},money('LKR',p.price_lkr)))),
+      h('div',{class:'card'},
+        h('div',{class:'grid'},h('label',{},'Name',name),h('label',{},'Status',status),h('label',{},'Price LKR',lkr),h('label',{},'Price USD',usd)),
+        h('label',{},'Description',desc),
+        h('h3',{},'Stock'),h('div',{class:'grid'},stock.map(({v,input})=>h('label',{},v.size+' · '+v.colour,input))),
+        h('h3',{},'Photos'),
+        h('div',{class:'photos'},[...p.product_images].sort((a,b)=>a.sort-b.sort).map(i=>h('div',{class:'photo'},h('img',{src:imageUrl(i.path),alt:i.alt}),
+          !off&&h('button',{onclick:e=>{if(confirm('Remove this photo?'))run(e.currentTarget,async()=>{
+            await authed('/rest/v1/product_images?id=eq.'+i.id,{method:'DELETE'});
+            await authed('/storage/v1/object/product-photos/'+i.path,{method:'DELETE'});
+          },'Photo removed')}},'Remove'))),!p.product_images.length&&h('p',{class:'muted'},'No photos yet.')),
+        !off&&h('label',{},'Add a photo (JPG, PNG or WebP, up to 5 MB)',file),
+        !off&&h('button',{class:'spark',onclick:e=>run(e.currentTarget,async()=>{
+          if(!name.value.trim())throw new Error('The name is required.');
+          const next={name:name.value.trim(),description:desc.value,status:status.value,price_lkr:price(lkr,true),price_usd:price(usd,false)};
+          const counts=stock.map(({v,input})=>({v,n:count(input)}));
+          const edited=Object.keys(next).some(k=>String(next[k]??'')!==String(k.startsWith('price')?(p[k]==null?'':Number(p[k])):p[k]??''));
+          if(edited)await change('/rest/v1/products?id=eq.'+p.id,next);
+          // only overwrite stock if nobody (for example a new order) changed it since it was loaded
+          for(const {v,n} of counts)if(n!==v.stock)await change('/rest/v1/product_variants?id=eq.'+v.id+'&stock=eq.'+v.stock,{stock:n});
+        },'Saved')},'Save changes'))));
+}
+function newProduct(){
+  const name=h('input',{}),cat=h('select',{},['t-shirts','streetwear','sport','menswear'].map(c=>h('option',{value:c},words(c))));
+  const lkr=h('input',{type:'number',step:'0.01',min:'0'}),usd=h('input',{type:'number',step:'0.01',min:'0'});
+  const sizes=h('input',{value:'S, M, L, XL'}),colour=h('input',{value:'Black'}),qty=h('input',{type:'number',min:'0',step:'1',value:'0'});
+  return h('article',{class:'card'},h('details',{'data-new':true},h('summary',{},'+ Add a new product'),h('div',{class:'card'},
+    h('div',{class:'grid'},h('label',{},'Name',name),h('label',{},'Category',cat),h('label',{},'Price LKR',lkr),h('label',{},'Price USD (optional)',usd),
+      h('label',{},'Sizes, separated by commas',sizes),h('label',{},'Colour',colour),h('label',{},'Starting stock per size',qty)),
+    h('button',{class:'dark',onclick:e=>run(e.currentTarget,async()=>{
+      const title=name.value.trim(),list=[...new Set(sizes.value.split(',').map(s=>s.trim()).filter(Boolean))],col=colour.value.trim();
+      if(!title||!col||!list.length)throw new Error('Name, colour and at least one size are required.');
+      const n=count(qty),tag=crypto.randomUUID().slice(0,6);
+      const slug=(title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'product')+'-'+tag;
+      const body={slug,name:title,category:cat.value,price_lkr:price(lkr,true),price_usd:price(usd,false)};
+      const [p]=await authed('/rest/v1/products',{method:'POST',body,headers:{Prefer:'return=representation'}});
+      try{await authed('/rest/v1/product_variants',{method:'POST',body:list.map(s=>({product_id:p.id,size:s,colour:col,stock:n,sku:('TS-'+tag+'-'+col+'-'+s).toUpperCase().replace(/\s+/g,'')}))})}
+      catch(x){await authed('/rest/v1/products?id=eq.'+p.id,{method:'DELETE'});throw x}
+    },'Product saved as a draft')},'Create draft'))));
+}
+
+// ---------- pages ----------
+function ordering(){
+  const open=data.open;
+  return h('div',{class:'card','data-ordering':true},h('div',{class:'row between'},h('h3',{},'Online ordering'),h('span',{class:'pill '+(open?'good':'warn')},open?'Open':'Closed')),
+    h('p',{class:'muted'},open?'Customers can place cash on delivery orders in the store.':'Customers can browse the store but cannot place orders.'),
+    me.role==='owner'&&h('div',{class:'row'},h('button',{class:open?'':'spark',onclick:e=>{
+      const ask=open?'Close online ordering? Customers will not be able to place new orders.':'Open online ordering? Customers will be able to place real orders. First check your products, stock, delivery fee and returns policy.';
+      if(confirm(ask))run(e.currentTarget,()=>change('/rest/v1/store_settings?id=eq.true',{orders_open:!open}),open?'Ordering is closed':'Ordering is open');
+    }},open?'Close ordering':'Open ordering')));
+}
+function logLine(l){
+  const a=l.old_row||{},b=l.new_row||{};
+  const what=b.order_number||a.order_number||b.name||a.name||b.sku||a.sku||b.title||a.title||'';
+  const diff=l.action==='UPDATE'?Object.keys(b).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])).map(k=>words(k)+': '+(a[k]??'–')+' → '+(b[k]??'–')).join(', '):'';
+  const verb={INSERT:'Added',UPDATE:'Changed',DELETE:'Deleted'}[l.action]||l.action;
+  const who=l.actor===me.id?'You':l.actor?'Staff '+l.actor.slice(0,8):'System';
+  return h('li',{},h('span',{},h('strong',{},who+' · '+verb+' '+words(l.table_name).toLowerCase()+' '+what),diff&&h('div',{class:'muted'},diff)),h('span',{class:'muted'},when(l.at)));
+}
+const pages={
+  dashboard(){
+    const today=data.orders.filter(o=>day(o.created_at)===day(Date.now())&&o.fulfilment_status!=='cancelled');
+    const paid=c=>today.filter(o=>o.currency===c&&o.payment_status==='paid').reduce((s,o)=>s+Number(o.total),0);
+    const pack=data.orders.filter(o=>o.fulfilment_status==='to_pack'),low=lowStock();
+    const stat=(a,b,c)=>h('div',{class:'card stat'},h('span',{class:'muted'},a),h('b',{},b),c&&h('span',{class:'muted'},c));
+    return [h('div',{class:'stats'},stat('Orders today',today.length),stat('Paid today',money('LKR',paid('LKR')),paid('USD')?'+ '+money('USD',paid('USD')):null),stat('Waiting to pack',pack.length),stat('Low stock sizes',low.length)),
+      ordering(),
+      h('h2',{},'Waiting to pack'),pack.length?pack.slice(0,5).map(orderCard):empty('Nothing is waiting to be packed.'),
+      h('h2',{},'Low stock'),low.length?h('div',{class:'card'},h('ul',{class:'items'},low.map(({p,v})=>h('li',{},h('span',{},p.name+' · '+v.colour+' · '+v.size),h('strong',{},v.stock+' left'))))):empty('All published sizes have more than 3 in stock.')];
+  },
+  orders(){return data.orders.length?data.orders.map(orderCard):empty('No orders yet. Orders from the store will appear here.')},
+  products(){return [boss()&&newProduct(),data.products.map(productCard)]},
+  log(){return data.log.length?h('div',{class:'card wrap'},h('ul',{class:'items'},data.log.map(logLine))):empty('No activity yet.')}
+};
+function render(){
+  const open=new Set([...document.querySelectorAll('details[open][data-product]')].map(d=>d.dataset.product));
+  const tabs=[['dashboard','Dashboard'],['orders','Orders'],['products','Products'],...(me.role==='owner'?[['log','Activity log']]:[])];
+  root.replaceChildren(h('div',{class:'shell'},
+    h('nav',{},h('div',{class:'brand'},'Tee Spark'),tabs.map(([id,label])=>h('button',{'aria-current':view===id?'page':false,onclick:()=>{view=id;render();scrollTo(0,0)}},label)),
+      h('button',{class:'out',onclick:()=>signOut('You are signed out.')},'Sign out')),
+    h('main',{class:'page'},h('div',{class:'top'},h('h1',{},tabs.find(t=>t[0]===view)[1]),
+      h('div',{class:'row'},h('span',{class:'pill good'},words(me.role)+' · two-step verified'),h('button',{onclick:e=>run(e.currentTarget,async()=>{},'Updated')},'Refresh'))),
+      pages[view]())));
+  document.querySelectorAll('details[data-product]').forEach(d=>{if(open.has(d.dataset.product))d.open=true});
+}
+function checkIdle(){if(session&&Date.now()-lastActive>IDLE_MS)signOut('Signed out after 15 minutes without activity.')}
+for(const e of ['pointerdown','keydown','scroll','touchstart'])addEventListener(e,()=>{checkIdle();lastActive=Date.now()},{passive:true,capture:true});
+setInterval(checkIdle,15000);document.addEventListener('visibilitychange',checkIdle);
+if(window.top!==window.self)root.textContent='This page cannot run inside another page.';else showSignIn();
+</script>
+</body>
+</html>
